@@ -1,11 +1,34 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnimatedSection from "@/components/AnimatedSection";
 import SEO from "@/components/SEO";
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/REPLACE_WITH_FORM_ID";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mzerkaql";
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      callback: (token: string) => void;
+      "expired-callback": () => void;
+      "error-callback": () => void;
+      theme: "auto";
+    },
+  ) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
 
 interface FormData {
   name: string;
@@ -24,7 +47,83 @@ const initialFormData: FormData = {
 const Contact = () => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "success" | "error" | "captcha" | "validation"
+  >("idle");
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const honeypotRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
+
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (
+        cancelled ||
+        !window.turnstile ||
+        !turnstileRef.current ||
+        turnstileWidgetId.current
+      ) {
+        return;
+      }
+
+      turnstileWidgetId.current = window.turnstile.render(
+        turnstileRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "auto",
+          callback: (token) => {
+            setTurnstileToken(token);
+            setStatus("idle");
+          },
+          "expired-callback": () => setTurnstileToken(""),
+          "error-callback": () => setTurnstileToken(""),
+        },
+      );
+    };
+
+    const script = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://challenges.cloudflare.com/turnstile/"]',
+    );
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      let scriptToLoad = script;
+
+      if (!scriptToLoad) {
+        scriptToLoad = document.createElement("script");
+        scriptToLoad.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        scriptToLoad.async = true;
+        scriptToLoad.defer = true;
+      }
+
+      scriptToLoad.addEventListener("load", renderWidget);
+
+      if (!script) {
+        document.head.appendChild(scriptToLoad);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+
+      const currentScript = document.querySelector<HTMLScriptElement>(
+        'script[src^="https://challenges.cloudflare.com/turnstile/"]',
+      );
+
+      currentScript?.removeEventListener("load", renderWidget);
+
+      if (turnstileWidgetId.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetId.current);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -44,6 +143,19 @@ const Contact = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus("validation");
+      return;
+    }
+
+    if (!turnstileToken) {
+      setStatus("captcha");
+      return;
+    }
 
     setIsSubmitting(true);
     setStatus("idle");
@@ -56,10 +168,12 @@ const Contact = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
+          name,
+          email,
+          message,
           privacy: "accepted",
+          "cf-turnstile-response": turnstileToken,
+          _gotcha: honeypotRef.current?.value ?? "",
         }),
       });
 
@@ -68,11 +182,19 @@ const Contact = () => {
       }
 
       setFormData(initialFormData);
+      if (honeypotRef.current) {
+        honeypotRef.current.value = "";
+      }
       setStatus("success");
     } catch {
       setStatus("error");
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken("");
+
+      if (turnstileWidgetId.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetId.current);
+      }
     }
   };
 
@@ -126,6 +248,16 @@ const Contact = () => {
                 aria-busy={isSubmitting}
                 className="space-y-8"
               >
+                {/* Honeypot: campo trampa para detectar bots */}
+                <div className="absolute -left-[9999px]" aria-hidden="true">
+                  <input
+                    ref={honeypotRef}
+                    type="text"
+                    name="_gotcha"
+                    tabIndex={-1}
+                    autoComplete="new-password"
+                  />
+                </div>
                 {/* Name */}
                 <div>
                   <label
@@ -144,6 +276,7 @@ const Contact = () => {
                     required
                     autoComplete="name"
                     placeholder="Tu nombre"
+                    maxLength={100}
                     className="
                       w-full border-0 border-b border-foreground/20
                       bg-transparent px-0 py-3
@@ -179,6 +312,7 @@ const Contact = () => {
                     autoComplete="email"
                     inputMode="email"
                     placeholder="tu@email.com"
+                    maxLength={254}
                     className="
                       w-full border-0 border-b border-foreground/20
                       bg-transparent px-0 py-3
@@ -212,6 +346,7 @@ const Contact = () => {
                     required
                     rows={7}
                     placeholder="Cuéntame sobre tu proyecto..."
+                    maxLength={5000}
                     className="
                       w-full resize-none border-0 border-b border-foreground/20
                       bg-transparent px-0 py-3
@@ -274,6 +409,12 @@ const Contact = () => {
                   </label>
                 </div>
 
+                {/* Cloudflare Turnstile */}
+                <div
+                  ref={turnstileRef}
+                  aria-label="Verificación de seguridad"
+                />
+
                 {/* Submit */}
                 <div className="flex flex-col items-start gap-4">
                   <button
@@ -322,6 +463,24 @@ const Contact = () => {
                       >
                         No se ha podido enviar el mensaje. Inténtalo de nuevo en
                         unos minutos.
+                      </p>
+                    )}
+                    {status === "captcha" && (
+                      <p
+                        role="alert"
+                        className="font-sans text-sm text-foreground"
+                      >
+                        Completa la verificación de seguridad antes de enviar el
+                        mensaje.
+                      </p>
+                    )}
+
+                    {status === "validation" && (
+                      <p
+                        role="alert"
+                        className="font-sans text-sm text-foreground"
+                      >
+                        Por favor, completa todos los campos correctamente.
                       </p>
                     )}
                   </div>

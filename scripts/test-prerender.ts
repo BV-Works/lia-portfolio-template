@@ -21,7 +21,10 @@ try {
 
   console.log("\n--- RESULTADO HTML ---");
   console.log("Longitud:", result.html.length);
-  console.log("Contiene contenido SALTAR:", result.html.toLowerCase().includes("saltar"));
+  console.log(
+    "Contiene contenido SALTAR:",
+    result.html.toLowerCase().includes("saltar"),
+  );
   console.log("Primeros 1000 caracteres:");
   console.log(result.html.slice(0, 1000));
 } catch (error) {

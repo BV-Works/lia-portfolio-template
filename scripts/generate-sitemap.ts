@@ -1,4 +1,3 @@
-
 import { mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { loadEnv } from "vite";
@@ -35,13 +34,7 @@ try {
   throw new Error(`VITE_SITE_URL no es una URL válida: ${siteUrl}`);
 }
 
-const staticRoutes = [
-  "/",
-  "/filmes",
-  "/otros-proyectos",
-  "/bio",
-  "/contacto",
-];
+const staticRoutes = ["/", "/filmes", "/otros-proyectos", "/bio", "/contacto"];
 
 const projectRoutes = projects.map(
   (project) => `/${project.category}/${project.slug}`,

@@ -34,7 +34,10 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build:github-pages
+        env:
+          VITE_SITE_URL: https://lialugilde.com
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+        run: npm run build
 
       - name: Prepare SPA fallback
         run: cp dist/index.html dist/404.html

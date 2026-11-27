@@ -1,8 +1,4 @@
-import {
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createServer } from "vite";
 import { projects } from "../src/data/projects";
@@ -96,56 +92,21 @@ const applyMetadata = (
 ) => {
   let html = setTitle(template, metadata.title);
 
-  html = setMeta(
-    html,
-    "name",
-    "description",
-    metadata.description,
-  );
+  html = setMeta(html, "name", "description", metadata.description);
 
-  html = setMeta(
-    html,
-    "property",
-    "og:site_name",
-    "Lía Lugilde",
-  );
+  html = setMeta(html, "property", "og:site_name", "Lía Lugilde");
 
   html = setMeta(html, "property", "og:type", "website");
   html = setMeta(html, "property", "og:title", metadata.title);
-  html = setMeta(
-    html,
-    "property",
-    "og:description",
-    metadata.description,
-  );
+  html = setMeta(html, "property", "og:description", metadata.description);
   html = setMeta(html, "property", "og:image", metadata.image);
-  html = setMeta(
-    html,
-    "property",
-    "og:image:alt",
-    metadata.imageAlt,
-  );
+  html = setMeta(html, "property", "og:image:alt", metadata.imageAlt);
 
-  html = setMeta(
-    html,
-    "name",
-    "twitter:card",
-    "summary_large_image",
-  );
+  html = setMeta(html, "name", "twitter:card", "summary_large_image");
   html = setMeta(html, "name", "twitter:title", metadata.title);
-  html = setMeta(
-    html,
-    "name",
-    "twitter:description",
-    metadata.description,
-  );
+  html = setMeta(html, "name", "twitter:description", metadata.description);
   html = setMeta(html, "name", "twitter:image", metadata.image);
-  html = setMeta(
-    html,
-    "name",
-    "twitter:image:alt",
-    metadata.imageAlt,
-  );
+  html = setMeta(html, "name", "twitter:image:alt", metadata.imageAlt);
 
   html = setMeta(html, "name", "robots", metadata.robots);
   html = setCanonical(html, metadata.canonicalUrl);

@@ -17,11 +17,7 @@ const projectRoutes = projects.map(
   (project) => `/${project.category}/${project.slug}`,
 );
 
-const routes = [
-  ...staticRoutes,
-  ...projectRoutes,
-  "/__prerender_test_404__",
-];
+const routes = [...staticRoutes, ...projectRoutes, "/__prerender_test_404__"];
 
 const vite = await createServer({
   configFile: "./vite.config.ts",
