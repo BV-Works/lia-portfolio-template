@@ -643,7 +643,7 @@ const getVideoEmbedUrl = (
     const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
 
     if (match) {
-      return `https://player.vimeo.com/video/${match[1]}`;
+      return `https://player.vimeo.com/video/${match[1]}?dnt=1`;
     }
   }
 
@@ -657,5 +657,4 @@ const getVideoEmbedUrl = (
 
   return url;
 };
-
 export default ProjectDetail;
