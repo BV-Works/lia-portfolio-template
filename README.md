@@ -225,6 +225,9 @@ The build and prerendering processes have been locally validated for both deploy
 
 - [x] Main portfolio pages and project architecture.
 - [x] Responsive layout and navigation.
+- [x] Responsive QA across mobile, tablet and desktop.
+- [x] Navigation, images, videos, typography and footer verification.
+- [x] Functional QA of routes, internal and external links, project details, contact form and legal pages.
 - [x] Cloudinary image delivery and responsive image handling.
 - [x] SEO content, metadata and route-specific metadata.
 - [x] Favicon implementation.
@@ -236,17 +239,16 @@ The build and prerendering processes have been locally validated for both deploy
 - [x] Contact form implementation with Formspree.
 - [x] Cloudflare Turnstile integration and honeypot spam protection.
 - [x] Custom domain DNS configuration and GitHub Pages domain connection.
+- [x] Production deployment and custom domain verification.
+- [x] HTTPS certificate activation and enforcement.
+- [x] Production contact form submission and email delivery test.
+- [x] Privacy policy and cookie policy review.
+- [x] Vimeo privacy configuration using `dnt=1`.
 
 ### Remaining
 
-- [ ] Production deployment and final domain verification.
-- [ ] HTTPS enforcement and certificate availability verification.
-- [ ] Production contact form submission and email delivery test.
-- [ ] Cookie policy review and final content update.
-- [ ] Production cookie and third-party services audit.
-- [ ] Final accessibility and performance audits.
-- [ ] Final legal content verification.
-- [ ] Responsive and cross-browser QA.
+- [ ] Final accessibility audit.
+- [ ] Final performance audit.
 - [ ] Search engine indexing and sitemap submission.
 
 ## Development Principles
